@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<h1>Admin Dashboard</h1>
+
+<!-- ✅ ADD HERE -->
+{% with messages = get_flashed_messages() %}
+  {% for msg in messages %}
+    <p style="color:green;">{{msg}}</p>
+  {% endfor %}
+{% endwith %}
+
+<h3>Total Students: {{total_students}}</h3>
+
+<h3>Students Logged In: {{logged_students}}</h3>
+
+<h2>Students List</h2>
+
+<table>
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Mobile</th>
+</tr>
+
+{% for s in students %}
+
+<tr>
+<td>{{s.id}}</td>
+<td>{{s.name}}</td>
+<td>{{s.mobile}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+<h2>Feedback</h2>
+
+{% for f in feedback %}
+<p>{{f.message}}</p>
+{% endfor %}
+
+<h2>Poll Results</h2>
+
+{% for p in poll %}
+<p>{{p.answer}}</p>
+{% endfor %}
+
+<h2>Student Issues (Admin Panel) 🚨</h2>
+
+<table border="1">
+
+<tr>
+    <th>ID</th>
+    <th>Student</th>
+    <th>Issue Type</th>
+    <th>Description</th>
+    <th>File</th>
+    <th>Status</th>
+    <th>Update</th>
+</tr>
+
+{% for issue in issues %}
+<tr>
+    <td>{{ issue['id'] }}</td>
+    <td>{{ issue['name'] }}</td>
+    <td>{{ issue['issue_type'] }}</td>
+    <td>{{ issue['description'] }}</td>
+
+    <td>
+        {% if issue['file_name'] %}
+            <a href="/uploads/{{ issue['file_name'] }}" target="_blank">View</a>
+        {% else %}
+            No File
+        {% endif %}
+    </td>
+
+    <td>{{ issue['status'] }}</td>
+
+    <td>
+        <form method="POST" action="/update_issue">
+            <input type="hidden" name="issue_id" value="{{ issue['id'] }}">
+            <select name="status">
+                <option value="Pending" {% if issue['status']=='Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if issue['status']=='In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Resolved" {% if issue['status']=='Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <button type="submit">Update</button>
+        </form>
+    </td>
+</tr>
+{% endfor %}
+
+</table>
+
+<!-- ✅ END HERE --> 
+
+</body>
+</html>

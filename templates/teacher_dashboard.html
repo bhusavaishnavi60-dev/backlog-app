@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Teacher Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<h1>Teacher Dashboard</h1>
+
+<!-- 🔥 BACKLOG ALERT -->
+{% set backlog_students = students | selectattr('backlog', 'gt', 0) | list | length %}
+{% if backlog_students > 0 %}
+<div class="alert-box">
+    ⚠️ {{ backlog_students }} students have backlogs!
+</div>
+{% endif %}
+
+<!-- 🔥 PERFORMANCE SUMMARY -->
+<div class="summary">
+    <h3>📊 Performance Summary</h3>
+    <p>Total Students: {{ students|length }}</p>
+    <p>Backlog Students: {{ backlog_students }}</p>
+    <p>Passed Students: {{ students|length - backlog_students }}</p>
+</div>
+
+<!-- 🔍 SEARCH -->
+<input type="text" id="searchInput" placeholder="Search by name..." onkeyup="searchTable()">
+
+<br><br>
+
+<!-- 🚨 FILTER -->
+<button onclick="showBacklogs()">Show Backlogs Only</button>
+<button onclick="showAll()">Show All</button>
+
+
+<h2>Students</h2>
+
+<table border = "1" id="studentTable">
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Mobile</th>
+<th>Subject</th>
+<th>Marks</th>
+<th>Update</th>
+<th>Backlogs</th>
+<th>Feedback</th>
+</tr>
+
+{% for s in students %}
+{% for m in s.marks %}
+
+<tr>
+<form action="/add_marks" method="post">
+<td>{{s.id}}</td>
+<td>{{s.name}}</td>
+<td>{{s.mobile}}</td>
+<td>{{m.subject}}</td>
+
+<td>
+
+    <input type="hidden" name="student_id" value="{{s.id}}">
+    <input type="hidden" name="subject" value="{{m.subject}}">
+    <input type="number" name="marks" value="{{m.marks}}"style="width:60px;">
+    </td>
+
+<td>
+    <button type="submit">Update</button>
+    </td>
+
+<td>
+    {% if s.backlog > 0 %}
+    {{s.backlog}}Backlogs
+    {% else %}
+    No Backlogs
+    {% endif %}
+</td>
+
+<td>
+    {% for f in s.feedback %}
+    {{f.message}}<br>
+    {% endfor %}
+</td>
+
+</form>
+
+</tr>
+{% endfor %}
+{% endfor %}
+
+</table>
+
+<!-- 📢 BULK GUIDANCE -->
+<h2>📢 Send Bulk Guidance</h2>
+
+<form action="/bulk_guidance" method="post">
+
+<select name="type">
+    <option value="all">All Students</option>
+    <option value="backlog">Only Backlog Students</option>
+</select>
+
+<br><br>
+
+<textarea name="message" placeholder="Enter message"></textarea>
+
+<br><br>
+
+<button>Send</button>
+
+</form>
+
+<h2>Add Marks</h2>
+
+<form action="/add_marks" method="post">
+
+<input name="student_id" placeholder="Student ID">
+
+<input name="subject" placeholder="Subject">
+
+<input name="marks" placeholder="Marks">
+
+<button>Add</button>
+
+</form>
+
+
+
+<h2>Send Guidance</h2> 
+
+<form action="/send_guidance" method="post">
+
+<input name="student_id" placeholder="Student ID">
+
+<textarea name="message" placeholder="Guidance message"></textarea>
+
+<button>Send</button>
+
+</form>
+
+<br>
+
+<a href="/logout">Logout</a>
+
+<script>
+function searchTable() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let rows = document.querySelectorAll("#studentTable tr");
+
+    rows.forEach((row, index) => {
+        if(index === 0) return;
+
+        let cell = row.cells[1];
+        if (!cell) return;
+
+        let name = cell.innerText.toLowerCase();
+
+        row.style.display = name.includes(input) ? "" : "none";
+    });
+}
+
+function showBacklogs() {
+    let rows = document.querySelectorAll("#studentTable tr");
+
+    rows.forEach((row, index) => {
+        if(index === 0) return;
+
+        let cell = row.cells[6];
+        if (!cell) return;
+
+        let text = cell.innerText.toLowerCase();
+
+        if(text.includes("no backlog")) {
+            row.style.display = "none";
+        } else {
+            row.style.display = "";
+        }
+    });
+}
+
+function showAll() {
+    let rows = document.querySelectorAll("#studentTable tr");
+
+    rows.forEach((row, index) => {
+        if(index === 0) return;
+        row.style.display = "";
+    });
+}
+</script>
+
+</body>
+</html>

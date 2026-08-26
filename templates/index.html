@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login Portal</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>Welcome to Student Management System 🎓</h1>
+
+<p class="description">
+A modern platform to manage student performance, track progress, and improve communication 
+between students, teachers, and administrators.
+</p>
+
+<div class="container">
+
+  <div class="card student" onclick="goTo('/login')">
+    <h3>👨‍🎓 Student Login</h3>
+    <p>View marks, feedback, guidance, and report issues.</p>
+  </div>
+
+  <div class="card register" onclick="goTo('/register')">
+    <h3>📝 Register</h3>
+    <p>Create a new account and start using the system.</p>
+  </div>
+
+  <div class="card teacher" onclick="goTo('/teacher_login')">
+    <h3>👩‍🏫 Teacher Login</h3>
+    <p>Manage student marks and provide guidance.</p>
+  </div>
+
+  <div class="card admin" onclick="goTo('/admin_login')">
+    <h3>🛡️ Admin Login</h3>
+    <p>Control system data and monitor activities.</p>
+  </div>
+
+</div>
+
+<script>
+function goTo(page) {
+  window.location.href = page;
+}
+</script>
+
+</body>
+</html>

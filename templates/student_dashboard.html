@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.card {
+  border-radius: 16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12) !important;
+}
+
+.btn {
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  transform: scale(1.08);
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(13, 202, 240, 0.1);
+}
+
+.badge {
+  font-size: 1.1rem;
+  padding: 0.6em 1em;
+}
+
+.card {
+  border-radius: 16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12) !important;
+}
+
+.btn {
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  transform: scale(1.05);
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(13, 202, 240, 0.08);
+}
+
+.alert, .badge {
+  font-size: 1.1rem;
+}
+    </style>
+</head>
+<body class="bg-gradient bg-light">
+
+    <div class="container mt-3">
+    {% with messages = get_flashed_messages() %}
+      {% for msg in messages %}
+        <div class="alert alert-success text-center">
+            {{msg}}
+        </div>
+      {% endfor %}
+    {% endwith %}
+</div>
+
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-primary">Welcome, {{ name }}! 🌟</h1>
+        <p class="lead text-muted">Track your progress and get guidance</p>
+    </div>
+
+    <!-- Backlog Highlight -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-danger shadow-lg text-center">
+                <div class="card-body bg-white">
+                    <h3 class="card-title text-danger">Backlog Subjects</h3>
+                    <p class="display-3 fw-bold text-danger">{{ backlog }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marks Card -->
+    <div class="card shadow mb-5 border-success">
+        <div class="card-header bg-success text-white">
+            <h2 class="mb-0">Your Marks</h2>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for m in marks %}
+                    <tr>
+                        <td>{{ m.subject }}</td>
+                        <td>
+                            {% set color = 'success' if m.marks >= 70 else 'warning' if m.marks >= 40 else 'danger' %}
+                            <span class="badge bg-{{ color }} fs-5 px-3 py-2">{{ m.marks}}</span>
+                        </td>
+                        <td>
+                            {% if m.marks < 40 %}
+                                <span class="badge bg-danger">Backlog</span>
+                            {% else %}
+                            <span class="badge bg-success">Passed</span>
+                            {% endif %}
+                            </td>    
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guidance -->
+    <h2 class="text-center mb-4 text-info">Teacher Guidance</h2>
+    <div class="row">
+        {% for g in guidance %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow border-info h-100">
+                <div class="card-body">
+                    <p class="card-text">{{ g.message }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+<div class="text-center mb-5">
+    <button class="btn btn-info btn-lg text-white" data-bs-toggle="modal" data-bs-target="#chatbotModal">
+        Ask AI Chatbot 🤖
+    </button>
+</div>
+
+<!-- Issue Reporting -->
+<div class="card shadow border-danger mb-5">
+    <div class="card-header bg-danger text-white">
+        <h2 class="mb-0">Report an Issue 🛠️</h2>
+    </div>
+    <div class="card-body">
+
+        <form action="/submit_issue" method="POST" enctype="multipart/form-data">
+
+            <label class="fw-bold">Select Issue:</label><br>
+
+            <input type="checkbox" name="issue" value="Backlog"> Backlog<br>
+            <input type="checkbox" name="issue" value="Classroom"> Classroom<br>
+            <input type="checkbox" name="issue" value="Attendance"> Attendance<br>
+            <input type="checkbox" name="issue" value="Faculty"> Faculty<br>
+            <input type="checkbox" name="issue" value="Other"> Other<br><br>
+
+            <div class="mb-3">
+                <label class="fw-bold">Description:</label>
+                <textarea name="description" class="form-control" rows="3" placeholder="Explain your issue"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="fw-bold">Upload Proof:</label>
+                <input type="file" name="file" class="form-control">
+            </div>
+
+            <button type="submit" class="btn btn-danger">Submit Issue</button>
+
+        </form>
+
+    </div>
+</div>
+
+    <!-- Feedback -->
+    <div class="card shadow border-primary mb-5">
+        <div class="card-header bg-primary text-white">
+            <h2 class="mb-0">Give Feedback</h2>
+        </div>
+        <div class="card-body">
+            <form action="/feedback" method="post">
+                <div class="mb-3">
+                    <textarea name="feedback" class="form-control" rows="4" placeholder="Your thoughts..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Poll -->
+    <h2 class="text-center mb-4 text-success">Poll: Is this guidance system helpful?</h2>
+    <div class="text-center mb-5">
+        <form action="/poll" method="post" class="d-inline-block">
+            <button name="poll" value="Yes" class="btn btn-success btn-lg mx-3">Yes 👍</button>
+        </form>
+        <form action="/poll" method="post" class="d-inline-block">
+            <button name="poll" value="No" class="btn btn-danger btn-lg mx-3">No 👎</button>
+        </form>
+    </div>
+
+    <div class="text-center">
+        <a href="/logout" class="btn btn-outline-secondary btn-lg">Logout</a>
+    </div>
+</div>
+<!-- Chatbot Modal -->
+<div class="modal fade" id="chatbotModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title">AI Chatbot</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <form action="/chatbot" method="post">
+          <div class="mb-3">
+            <input name="question" class="form-control" placeholder="Ask your question">
+          </div>
+
+          <button class="btn btn-info">Ask</button>
+        </form>
+
+        <br>
+
+        {% if answer %}
+        <div class="alert alert-success mt-3">
+        <b>Chatbot:</b> {{answer}}
+        </div>
+        {% endif %}
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% if answer %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var chatbotModal = new bootstrap.Modal(document.getElementById('chatbotModal'));
+    chatbotModal.show();
+});
+</script>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
